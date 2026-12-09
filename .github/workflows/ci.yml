@@ -1,0 +1,53 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+env:
+  # The conformance suite this SDK is held to.
+  CONFORMANCE_REF: 38b2eb868f437be9b396e8e2ca96f02ffeb95487
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+      - uses: dtolnay/rust-toolchain@7e38f4b43b4db5c8dd498af069a4f6196df1d067 # master
+        with:
+          toolchain: stable
+      - run: cargo build --locked
+      - run: cargo test --locked
+      - name: The conformance suite
+        run: |
+          git init -q "$RUNNER_TEMP/widar-conformance"
+          git -C "$RUNNER_TEMP/widar-conformance" fetch -q --depth 1 https://github.com/Bynn-Intelligence/widar-conformance.git "$CONFORMANCE_REF"
+          git -C "$RUNNER_TEMP/widar-conformance" checkout -q FETCH_HEAD
+          python3 "$RUNNER_TEMP/widar-conformance/runner/run.py" --sdk rust --sdk-dir .
+
+  msrv:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+      - uses: dtolnay/rust-toolchain@7e38f4b43b4db5c8dd498af069a4f6196df1d067 # master
+        with:
+          toolchain: '1.89'
+      - run: cargo build --locked
+
+  names:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+      - run: python3 .github/scripts/check_names.py --tracked --names-optional
+        env:
+          WIDAR_NAME_CHECK_WORDS: ${{ secrets.WIDAR_NAME_CHECK_WORDS }}

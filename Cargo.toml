@@ -1,0 +1,35 @@
+[package]
+name = "widar"
+version = "1.0.0"
+edition = "2021"
+rust-version = "1.89"
+description = "The widar API from Rust: mark files with an invisible watermark and a signed C2PA credential, verify them, and do everything else the console does."
+license = "Apache-2.0"
+homepage = "https://widar.com"
+repository = "https://github.com/Bynn-Intelligence/widar-rust"
+documentation = "https://docs.rs/widar"
+keywords = ["widar", "watermark", "c2pa", "provenance"]
+readme = "README.md"
+categories = ["api-bindings", "multimedia"]
+include = ["/src/**", "/README.md", "/CHANGELOG.md", "/LICENSE", "/Cargo.toml"]
+
+[workspace]
+
+[dependencies]
+reqwest = { version = "0.13.5", default-features = false, features = ["rustls"] }
+serde_json = { version = "1", features = ["preserve_order"] }
+tokio = { version = "1", features = ["time", "fs"] }
+uuid = { version = "1", features = ["v4"] }
+base64 = "0.22"
+md-5 = "0.10"
+sha2 = "0.10"
+rand = "0.9"
+httpdate = "1"
+percent-encoding = "2"
+
+[dev-dependencies]
+tokio = { version = "1", features = ["rt-multi-thread", "macros", "io-std", "io-util", "time", "fs"] }
+
+[[example]]
+name = "conformance_driver"
+path = "conformance/driver.rs"
